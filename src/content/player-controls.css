@@ -1,0 +1,28 @@
+#movie_player:has(.yt-gif-timeline-host) .ytp-chrome-bottom {
+	z-index: 2147483001;
+}
+
+/* Honor the player's own ad and capture states while keeping the editing controls available when idle. */
+body:not([data-rifgif-clean-capture])
+	#movie_player.ytp-autohide:has(.yt-gif-timeline-host:not([hidden])):not(.ad-showing, .ad-interrupting)
+	:is(
+		.ytp-chrome-bottom,
+		.ytp-chrome-controls,
+		.ytp-progress-bar-container,
+		.ytp-progress-bar,
+		.ytp-gradient-bottom
+	) {
+	opacity: 1 !important;
+	visibility: visible !important;
+}
+
+body:not([data-rifgif-clean-capture])
+	#movie_player.ytp-autohide:has(.yt-gif-timeline-host:not([hidden])):not(.ad-showing, .ad-interrupting)
+	:is(.ytp-chrome-bottom, .ytp-chrome-controls, .ytp-progress-bar-container, .ytp-progress-bar) {
+	pointer-events: auto !important;
+	cursor: auto;
+}
+
+#movie_player:is(.ad-showing, .ad-interrupting) :is(.yt-gif-crop-host, .yt-gif-timeline-host, .yt-gif-range-host) {
+	display: none !important;
+}

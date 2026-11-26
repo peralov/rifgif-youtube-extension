@@ -1,0 +1,27 @@
+:root:has(> body[data-rifgif-clean-capture]),
+body[data-rifgif-clean-capture],
+body[data-rifgif-clean-capture] * {
+	cursor: none !important;
+}
+
+body[data-rifgif-clean-capture] :not([data-rifgif-video-path], [data-rifgif-capture-progress]) {
+	visibility: hidden !important;
+	pointer-events: none !important;
+	transition: none !important;
+}
+
+body[data-rifgif-clean-capture] > :not([data-rifgif-video-path], [data-rifgif-capture-progress]),
+body[data-rifgif-clean-capture]
+	[data-rifgif-video-path]
+	> :not([data-rifgif-video-path], [data-rifgif-capture-progress]) {
+	opacity: 0 !important;
+}
+
+body[data-rifgif-clean-capture] [data-rifgif-video-path] {
+	border-radius: 0 !important;
+}
+
+body[data-rifgif-clean-capture] [data-rifgif-video-path]::before,
+body[data-rifgif-clean-capture] [data-rifgif-video-path]::after {
+	content: none !important;
+}

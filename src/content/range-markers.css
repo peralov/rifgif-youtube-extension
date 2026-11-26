@@ -1,0 +1,90 @@
+:host(.yt-gif-range-host) {
+	position: absolute;
+	z-index: 2147483003;
+	height: 0;
+	pointer-events: none;
+}
+:host([hidden]) {
+	display: none !important;
+}
+.track,
+.selection,
+.marker {
+	position: absolute;
+}
+
+.track {
+	--marker-size: 24px;
+	--min-selection-width: 7px;
+	/* Keep the markers in the player and leave a grip even on a very short range. */
+	--left-limit: calc(var(--marker-size) - var(--rail-left-inset));
+	--right-limit: calc(100% + var(--rail-right-inset) - var(--marker-size));
+	--selection-start: clamp(
+		var(--left-limit),
+		var(--clip-start),
+		calc(var(--right-limit) - var(--min-selection-width))
+	);
+	--selection-end: clamp(
+		calc(var(--selection-start) + var(--min-selection-width)),
+		var(--clip-end),
+		var(--right-limit)
+	);
+	inset: 0;
+	transform: translateY(-20px);
+}
+
+.selection,
+.marker {
+	bottom: 1px;
+	touch-action: none;
+	pointer-events: auto;
+}
+
+.selection {
+	left: var(--selection-start);
+	width: calc(var(--selection-end) - var(--selection-start));
+	height: var(--marker-size);
+	background: linear-gradient(var(--color-accent-highlight), var(--color-accent-highlight)) bottom / 100% 3px
+		no-repeat;
+	cursor: grab;
+}
+
+.selection:active {
+	cursor: grabbing;
+}
+
+.marker {
+	box-sizing: border-box;
+	width: var(--marker-size);
+	height: var(--marker-size);
+	padding: 0;
+	border: 1px solid var(--color-accent-highlight);
+	background: var(--color-selected);
+	color: var(--color-text-highlight);
+	font:
+		700 10px/1 Roboto,
+		Arial,
+		sans-serif;
+	cursor: ew-resize;
+}
+
+.marker:hover,
+.marker:focus-visible {
+	background: var(--color-accent);
+}
+
+.marker.start {
+	left: var(--selection-start);
+	transform: translateX(-100%);
+}
+
+.marker.end {
+	left: var(--selection-end);
+}
+
+.frame-steps[hidden],
+.range-controls[hidden],
+.export-actions[hidden],
+:host([data-enabled="false"]) .status {
+	display: none;
+}

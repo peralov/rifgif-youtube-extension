@@ -1,0 +1,19 @@
+<!-- Copyright 2026 Filip Peralov
+     SPDX-License-Identifier: GPL-3.0-only -->
+<svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_12_41)">
+<rect width="13" height="13" fill="white"/>
+<path d="M0 0H13V13H0V0Z" fill="white"/>
+<path d="M12 1V2H10V3H11V4H10V5H9V1H12Z" fill="black"/>
+<path d="M4 1V3H3V2H2V3H3V4H2V5H1V1H4ZM4 4V5H3V4H4Z" fill="black"/>
+<path d="M8 1V2H7V4H8V5H5V4H6V2H5V1H8Z" fill="black"/>
+<rect x="9" y="6" width="3" height="6" fill="#D9615F"/>
+<rect x="5" y="6" width="3" height="6" fill="#2AA66E"/>
+<rect x="1" y="6" width="3" height="6" fill="#2AA66E"/>
+</g>
+<defs>
+<clipPath id="clip0_12_41">
+<rect width="13" height="13" fill="white"/>
+</clipPath>
+</defs>
+</svg>

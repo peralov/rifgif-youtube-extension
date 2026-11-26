@@ -1,0 +1,81 @@
+@import "../shared/theme.css";
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: var(--color-bg);
+	color: var(--color-text-primary);
+	font: var(--text-ui)/1.4 var(--font-sans);
+}
+
+.settings-popup {
+	width: 380px;
+}
+
+.app-bar {
+	display: flex;
+	align-items: center;
+	min-height: 40px;
+	padding: 0 12px;
+	border-bottom: var(--line);
+}
+
+.app-bar .rf-brand {
+	--brand-size: 20px;
+}
+
+.settings {
+	width: min(100%, 480px);
+	margin-inline: auto;
+	padding: 8px 12px;
+}
+
+.settings-form {
+	background: var(--color-surface);
+	border: var(--line);
+}
+
+.settings__field {
+	display: grid;
+	grid-template-columns: 100px minmax(0, 1fr);
+	align-items: center;
+	gap: 8px;
+	padding: 6px 8px;
+	color: var(--color-text-secondary);
+}
+
+.settings__field + .settings__field {
+	border-top: var(--line);
+}
+.settings__field[hidden] {
+	display: none;
+}
+
+.rf-field {
+	min-height: 28px;
+	border-radius: 0;
+}
+
+.settings__outputs {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 10px 8px;
+	border-top: var(--line);
+}
+
+.settings__footer {
+	padding-top: 8px;
+	color: var(--color-text-muted);
+	font-size: 11px;
+}
+
+#save-status:empty {
+	display: none;
+}
+#save-status {
+	margin-top: 6px;
+}

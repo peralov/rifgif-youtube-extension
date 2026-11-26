@@ -1,0 +1,78 @@
+:host {
+	all: initial;
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	font: var(--text-meta)/1.25 var(--font-sans);
+}
+
+.layer,
+.shade,
+.frame,
+.corner {
+	position: absolute;
+}
+
+.layer {
+	inset: 0;
+}
+
+.shade {
+	z-index: 2147483000;
+	background: color-mix(in srgb, var(--color-canvas) 62%, transparent);
+}
+
+.frame {
+	box-sizing: border-box;
+	border: 2px solid transparent;
+	cursor: move;
+	touch-action: none;
+}
+
+.frame::before {
+	content: "";
+	position: absolute;
+	inset: -2px;
+	z-index: 2147483000;
+	border: 2px solid var(--color-accent-highlight);
+	box-shadow: 0 0 0 1px var(--color-surface-inset);
+	pointer-events: auto;
+}
+
+.corner {
+	box-sizing: border-box;
+	/* A resize handle can cross the clip strip when the crop is dragged. */
+	z-index: 2147483002;
+	width: 16px;
+	height: 16px;
+	padding: 0;
+	border: 1px solid var(--color-surface-inset);
+	border-radius: var(--radius-sm);
+	background: var(--color-accent-highlight);
+	pointer-events: auto;
+}
+
+.corner--nw {
+	left: 0;
+	top: 0;
+	transform: translate(-50%, -50%);
+	cursor: nwse-resize;
+}
+.corner--ne {
+	right: 0;
+	top: 0;
+	transform: translate(50%, -50%);
+	cursor: nesw-resize;
+}
+.corner--sw {
+	left: 0;
+	bottom: 0;
+	transform: translate(-50%, 50%);
+	cursor: nesw-resize;
+}
+.corner--se {
+	right: 0;
+	bottom: 0;
+	transform: translate(50%, 50%);
+	cursor: nwse-resize;
+}

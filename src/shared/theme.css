@@ -1,0 +1,158 @@
+/* Palette from the repository's src/shared/styles/tokens.css, bundled with the companion. */
+:root,
+:host {
+	color-scheme: dark;
+	font-synthesis: none;
+	--color-bg: #0b0e0d;
+	--color-canvas: #020303;
+	--color-surface: #111513;
+	--color-surface-raised: #171c19;
+	--color-surface-inset: #080a09;
+	--color-control: #1d231f;
+	--color-control-hover: #242b26;
+	--color-selected: #173327;
+	--color-selected-hover: #1b3b2d;
+	--color-border: #252c28;
+	--color-border-strong: #4b5750;
+	--color-text-highlight: #f2f4f2;
+	--color-text-primary: #d2d8d4;
+	--color-text-secondary: #b2bbb5;
+	--color-text-muted: #909a93;
+	--color-accent: #2aa66e;
+	--color-accent-highlight: #49e094;
+	--color-focus: #7db5f1;
+	--color-error: #df6a68;
+	--font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	--font-mono: "RifGif Roboto Mono", "Roboto Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+	--text-meta: 12px;
+	--text-ui: 13px;
+	--text-heading: 16px;
+	--control-height: 32px;
+	--line: 1px solid var(--color-border);
+	--line-strong: 1px solid var(--color-border-strong);
+	--radius-sm: 2px;
+	--radius-md: 4px;
+}
+
+.rf-brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--color-text-highlight);
+	font-weight: 600;
+}
+
+.rf-brand svg,
+.rf-brand img {
+	display: block;
+	flex: none;
+	width: var(--brand-size, 20px);
+	height: var(--brand-size, 20px);
+}
+
+.rf-mono {
+	font-family: var(--font-mono);
+	font-variant-numeric: tabular-nums;
+}
+
+.rf-button,
+.rf-field {
+	box-sizing: border-box;
+	min-height: var(--control-height);
+	border: var(--line-strong);
+	border-radius: var(--radius-sm);
+	font: 500 var(--text-meta)/1.25 var(--font-sans);
+}
+
+.rf-button {
+	padding: 5px 10px;
+	background: var(--color-control);
+	color: var(--color-text-primary);
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.rf-button:hover:not(:disabled) {
+	background: var(--color-control-hover);
+	color: var(--color-text-highlight);
+}
+
+.rf-button--primary {
+	border-color: var(--color-accent);
+	background: var(--color-selected);
+	color: var(--color-text-highlight);
+}
+
+.rf-button--primary:hover:not(:disabled) {
+	background: var(--color-selected-hover);
+}
+
+.rf-field {
+	min-width: 0;
+	padding: 5px 8px;
+	background: var(--color-surface-inset);
+	color: var(--color-text-highlight);
+}
+
+select.rf-field {
+	cursor: pointer;
+}
+
+.rf-field::placeholder {
+	color: var(--color-text-muted);
+}
+
+.rf-button:disabled,
+.rf-field:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+.rf-focus:focus-visible,
+.rf-button:focus-visible,
+.rf-field:focus-visible,
+.rf-check input:focus-visible,
+.rf-range:focus-visible {
+	outline: 2px solid var(--color-focus);
+	outline-offset: 2px;
+}
+
+.rf-check {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--color-text-primary);
+	font-size: var(--text-meta);
+	cursor: pointer;
+}
+
+.rf-check input,
+.rf-range {
+	margin: 0;
+	accent-color: var(--color-accent);
+}
+
+.rf-check input {
+	width: 14px;
+	height: 14px;
+}
+
+.rf-status {
+	min-width: 0;
+	margin: 0;
+	padding: 3px 8px;
+	border-inline-start: 2px solid var(--color-border-strong);
+	color: var(--color-text-secondary);
+	font-size: var(--text-meta);
+	line-height: 1.25;
+	overflow-wrap: anywhere;
+}
+
+.rf-status[data-kind="success"] {
+	border-color: var(--color-accent);
+}
+
+.rf-status[data-kind="error"] {
+	border-color: var(--color-error);
+	color: color-mix(in srgb, var(--color-error) 82%, white);
+}
