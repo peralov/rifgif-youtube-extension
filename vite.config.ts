@@ -22,7 +22,6 @@ export default defineConfig({
 		rollupOptions: {
 			input: {
 				background: resolve(root, "src/background/main.ts"),
-				"studio-bridge": resolve(root, "src/background/studio-bridge.ts"),
 				offscreen: resolve(root, "offscreen.html"),
 				options: resolve(root, "options.html"),
 			},
@@ -38,6 +37,12 @@ export default defineConfig({
 		{
 			name: "youtube-gif-extension-manifest",
 			generateBundle() {
+				for (const [fileName, sourcePath] of [
+					["LICENSE", "LICENSE"],
+					["licenses/vue.txt", "node_modules/vue/LICENSE"],
+				]) {
+					this.emitFile({ type: "asset", fileName, source: readFileSync(resolve(root, sourcePath), "utf8") });
+				}
 				this.emitFile({
 					type: "asset",
 					fileName: "manifest.json",
@@ -46,7 +51,7 @@ export default defineConfig({
 							manifest_version: 3,
 							name: "RifGif Youtube",
 							version,
-							description: "Create GIFs and animated WebP clips from YouTube. Exports stay local.",
+							description: "Create GIFs and animated WebP clips from YouTube. Download locally or send to RifGif Studio.",
 							minimum_chrome_version: "116",
 							permissions: ["activeTab", "downloads", "offscreen", "scripting", "storage", "tabCapture"],
 							host_permissions: ["https://www.youtube.com/*"],

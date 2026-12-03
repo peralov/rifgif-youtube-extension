@@ -7,7 +7,7 @@ A standalone Chrome extension for exporting short YouTube clips as GIF or animat
 From this folder, install its declared dependencies and build the unpacked extension:
 
 ```sh
-npm install
+npm ci
 npm run typecheck
 npm run build
 ```
@@ -20,6 +20,10 @@ In desktop Chrome 116 or newer, open `chrome://extensions`, turn on **Developer 
 2. Scrub the video, use the frame arrows for precise positioning, then click **A** and **B** to set the clip range. Click a timestamp to seek to its endpoint, drag a marker to adjust it, or drag between markers to move the range. Use **Loop** to preview it. The RifGif logo in the player bar collapses or expands the controls.
 3. Choose a format, crop, size, frame rate, and destinations in the settings popup. Settings save automatically. Select **Download**, **Add to Studio**, or both. For **Add to Studio**, grant access to the configured Studio address and keep Studio open with a Project.
 4. Click **Export** and keep the video visible during capture. Press Escape to cancel an active capture. The extension temporarily isolates the video from player controls and captions, then restores the player and its previous position and playback state.
+
+## Privacy
+
+The extension processes video frames locally and saves preferences in Chrome's local extension storage. Downloads stay on your device. There is no telemetry. If you enable **Add to Studio** and grant access to your configured address, the extension passes the animation, filename, and YouTube video URL (video ID only) to that Studio page. Scripts on the destination page can read the import message, so use a Studio instance you trust.
 
 ## Supported settings
 
@@ -44,4 +48,8 @@ The package is organized by Chrome execution context. The player toolbar, range 
 | `src/offscreen/`  | Receive the tab's video stream, crop and sample frames, and encode the clip in a worker.                          |
 | `src/shared/`     | Settings, clip bounds, geometry, and message contracts.                                                           |
 
-The build bundles the content script separately so Chrome can inject it as one script. For browser verification, check A/B selection and crop on a regular YouTube video, both file formats, destination permissions, cancellation, and player restoration. The Studio handoff stores accepted files in the selected Project folder or the Library root.
+The build emits the YouTube content script and Studio bridge as separate, standalone scripts so Chrome can inject each directly. For browser verification, check A/B selection and crop on a regular YouTube video, both file formats, destination permissions, cancellation, and player restoration. The Studio handoff stores accepted files in the selected Project folder or the Library root.
+
+## License
+
+RifGif YouTube is licensed under [GPL-3.0-only](LICENSE). The build includes the project license and the MIT notice for the bundled Vue runtime.

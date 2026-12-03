@@ -267,7 +267,7 @@ function applyCaptureState(state: CaptureState): void {
 		destroyPlayerUi();
 		return;
 	}
-	if (previousState.active && !state.active) {
+	if (previousState.active && !state.active && !exporter.isFinalizing) {
 		exporter.cancel();
 	}
 	if (state.tone === "error" && state.message) {

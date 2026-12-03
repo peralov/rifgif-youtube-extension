@@ -2,9 +2,9 @@ import {
 	EXPORT_FORMATS,
 	type BeginExportResult,
 	type CaptureState,
+	type PreparedClipExportRequest,
 	type ClipExportRequest,
 	type RuntimeMessage,
-	type StudioAnimationResource,
 	isYouTubeTabUrl,
 	isYouTubeWatchUrl,
 	isValidClipDuration,
@@ -15,12 +15,14 @@ import {
 } from "../shared/protocol";
 import { readSettings } from "../shared/settings";
 import { seekYouTubePlayer } from "../shared/player-seek";
+import { addAnimationToStudio } from "./studio-delivery";
 
 const OFFSCREEN_PATH = "offscreen.html";
 const CAPTURE_TAB_KEY = "captureTabId";
 const DOWNLOAD_URL_KEY = "downloadUrlsById";
 const MAX_STUDIO_RESOURCE_BYTES = 25 * 1024 * 1024;
 let captureTasks: Promise<void> = Promise.resolve();
+let finishingTabId: number | undefined;
 
 class CaptureAuthorizationError extends Error {}
 
@@ -36,7 +38,7 @@ interface ExportResult {
 	downloadUrl?: string;
 	filename?: string;
 	sizeBytes?: number;
-	request?: ClipExportRequest;
+	request?: PreparedClipExportRequest;
 }
 
 chrome.tabs.onRemoved.addListener((tabId) => {
@@ -66,11 +68,14 @@ chrome.runtime.onMessage.addListener((rawMessage: unknown, sender, sendResponse)
 	if (message.type === "capture-state") {
 		return false;
 	}
-	if (message.type === "capture-ended") {
+	if (message.type === "capture-ended" && sender.url === chrome.runtime.getURL(OFFSCREEN_PATH)) {
 		void runCaptureTask(() => handleCaptureEnded()).catch(() => undefined);
 		return false;
 	}
-	if (message.type === "capture-error" || message.type === "encoder-error") {
+	if (
+		(message.type === "capture-error" || message.type === "encoder-error") &&
+		sender.url === chrome.runtime.getURL(OFFSCREEN_PATH)
+	) {
 		void getCaptureTabId().then((tabId) => {
 			if (typeof tabId === "number") {
 				void notifyTab(tabId, message.message, "error");
@@ -129,6 +134,9 @@ chrome.runtime.onMessage.addListener((rawMessage: unknown, sender, sendResponse)
 		return true;
 	}
 	if (message.type === "begin-export") {
+		if (sender.frameId !== 0 || !isYouTubeWatchUrl(sender.url)) {
+			return false;
+		}
 		void runCaptureTask(() => beginExport(message.request, sender.tab?.id)).then(sendResponse);
 		return true;
 	}
@@ -147,9 +155,19 @@ chrome.runtime.onMessage.addListener((rawMessage: unknown, sender, sendResponse)
 		return true;
 	}
 	if (message.type === "cancel-export") {
+		if (finishingTabId !== undefined && finishingTabId === sender.tab?.id) {
+			// Cancellation must reach the encoder while the finish task owns the capture queue.
+			void sendToOffscreen({ target: "offscreen", type: "cancel-export" }).then(sendResponse, () =>
+				sendResponse({ ok: true }),
+			);
+			return true;
+		}
 		void runCaptureTask(async () => {
 			const tabId = await getCaptureTabId();
-			return typeof tabId === "number" && tabId === sender.tab?.id ? cancelExport() : { ok: true };
+			if (typeof tabId === "number" && tabId === sender.tab?.id) {
+				await stopCapture(tabId);
+			}
+			return { ok: true };
 		}).then(sendResponse);
 		return true;
 	}
@@ -275,7 +293,7 @@ async function updateAction(tabId: number): Promise<void> {
 }
 
 async function beginExport(request: ClipExportRequest, senderTabId?: number): Promise<BeginExportResult> {
-	if (typeof senderTabId !== "number" || !(await getCaptureState(senderTabId)).enabled) {
+	if (!request || typeof senderTabId !== "number" || !(await getCaptureState(senderTabId)).enabled) {
 		return { ok: false, message: "Enable RifGif using the icon in the YouTube player first." };
 	}
 	if (request.format !== "gif" && request.format !== "webp") {
@@ -288,14 +306,17 @@ async function beginExport(request: ClipExportRequest, senderTabId?: number): Pr
 		return { ok: false, message: `Choose a clip up to ${MAX_CLIP_SECONDS} seconds long.` };
 	}
 	try {
+		// Keep the selected destination tied to this export if settings change during capture.
+		const studioAddress = request.addToStudio ? (await readSettings()).studioUrl : undefined;
 		await startCapture(senderTabId);
 		await notifyTab(senderTabId);
 		const result = await sendToOffscreen<OffscreenStartResponse>({
 			target: "offscreen",
 			type: "begin-export",
-			request,
+			request: { ...request, studioAddress },
 		});
 		if (!result?.ok) {
+			await stopCapture(senderTabId);
 			return { ok: false, message: result?.message ?? "Capture is not ready." };
 		}
 		await chrome.action.setBadgeText({ tabId: senderTabId, text: EXPORT_FORMATS[request.format].label });
@@ -304,6 +325,9 @@ async function beginExport(request: ClipExportRequest, senderTabId?: number): Pr
 		if (error instanceof CaptureAuthorizationError) {
 			return { ok: false, message: error.message, needsAuthorization: true };
 		}
+		if ((await getCaptureTabId()) === senderTabId) {
+			await stopCapture(senderTabId);
+		}
 		return { ok: false, message: getErrorMessage(error, "Capture is not ready.") };
 	}
 }
@@ -311,13 +335,19 @@ async function beginExport(request: ClipExportRequest, senderTabId?: number): Pr
 async function finishExport(
 	senderTabId?: number,
 ): Promise<{ ok: boolean; message?: string; sizeBytes?: number; partial?: boolean }> {
-	const captureTabId = await getCaptureTabId();
-	if (typeof senderTabId !== "number" || senderTabId !== captureTabId) {
-		return { ok: false, message: "The YouTube tab changed during capture." };
-	}
-
 	try {
-		const result = await sendToOffscreen<ExportResult>({ target: "offscreen", type: "finish-export" });
+		const result = await runCaptureTask(async (): Promise<ExportResult> => {
+			if (typeof senderTabId !== "number" || senderTabId !== (await getCaptureTabId())) {
+				return { ok: false, message: "The YouTube tab changed during capture." };
+			}
+			finishingTabId = senderTabId;
+			try {
+				return await sendToOffscreen<ExportResult>({ target: "offscreen", type: "finish-export" });
+			} finally {
+				finishingTabId = undefined;
+				await stopCapture(senderTabId);
+			}
+		});
 		if (!result?.ok || !result.request || !result.filename) {
 			return { ok: false, message: result?.message ?? "Encoding failed." };
 		}
@@ -356,7 +386,14 @@ async function finishExport(
 				errors.push(`This ${label} is too large to add to RifGif Studio. Try a smaller output size.`);
 			} else {
 				try {
-					await addAnimationToStudio(result);
+					await addAnimationToStudio({
+						studioAddress: result.request.studioAddress,
+						videoUrl: result.request.videoUrl,
+						filename: result.filename,
+						dataBase64: result.dataBase64,
+						mimeType: EXPORT_FORMATS[format].mimeType,
+						sizeBytes: byteLength,
+					});
 					studioAdded = true;
 				} catch (error) {
 					errors.push(getErrorMessage(error, `Could not add the ${label} to RifGif Studio.`));
@@ -378,76 +415,6 @@ async function finishExport(
 		};
 	} catch (error) {
 		return { ok: false, message: getErrorMessage(error, "Export failed.") };
-	} finally {
-		if (typeof captureTabId === "number" && (await getCaptureTabId()) === captureTabId) {
-			await chrome.action.setBadgeText({ tabId: captureTabId, text: "ON" });
-		}
-	}
-}
-
-async function cancelExport(): Promise<{ ok: boolean }> {
-	try {
-		await sendToOffscreen({ target: "offscreen", type: "cancel-export" });
-	} catch {
-		// Cancellation is best-effort when Chrome has closed the offscreen document.
-	}
-	const tabId = await getCaptureTabId();
-	if (typeof tabId === "number") {
-		await chrome.action.setBadgeText({ tabId, text: "ON" });
-	}
-	return { ok: true };
-}
-
-async function addAnimationToStudio(result: ExportResult): Promise<void> {
-	const request = result.request;
-	const dataBase64 = result.dataBase64;
-	const filename = result.filename;
-	if (!request || !dataBase64 || !filename) {
-		throw new Error("Animation data is unavailable for Studio import.");
-	}
-	const { label, mimeType } = EXPORT_FORMATS[request.format];
-	const settings = await readSettings();
-	let studioUrl: URL;
-	try {
-		studioUrl = new URL(settings.studioUrl);
-	} catch {
-		throw new Error("Set a valid Studio address in the extension settings.");
-	}
-	const originPattern = `${studioUrl.origin}/*`;
-	if (!(await chrome.permissions.contains({ origins: [originPattern] }))) {
-		throw new Error("Open extension settings and allow access to your RifGif Studio address.");
-	}
-	const studioTabs = await chrome.tabs.query({ url: originPattern });
-	const studioTab = studioTabs.find((tab) => {
-		if (!tab.url) {
-			return false;
-		}
-		try {
-			return new URL(tab.url).pathname.startsWith(studioUrl.pathname.replace(/\/$/, ""));
-		} catch {
-			return false;
-		}
-	});
-	if (typeof studioTab?.id !== "number") {
-		throw new Error(`Open RifGif Studio in a tab before adding this ${label}.`);
-	}
-	await chrome.scripting.executeScript({ target: { tabId: studioTab.id }, files: ["studio-bridge.js"] });
-	const resource: StudioAnimationResource = {
-		dataBase64,
-		filename,
-		finalUrl: request.videoUrl,
-		mimeType,
-		sizeBytes: result.sizeBytes ?? Math.floor((dataBase64.length * 3) / 4),
-		sourceUrl: request.videoUrl,
-	};
-	const response = await chrome.tabs.sendMessage(studioTab.id, {
-		type: "import-animation",
-		resource,
-	} satisfies RuntimeMessage);
-	if (!response?.ok) {
-		throw new Error(
-			typeof response?.message === "string" ? response.message : `RifGif Studio did not accept the ${label}.`,
-		);
 	}
 }
 

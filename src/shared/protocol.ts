@@ -87,6 +87,10 @@ export interface ClipExportRequest {
 	addToStudio: boolean;
 }
 
+export interface PreparedClipExportRequest extends ClipExportRequest {
+	studioAddress?: string;
+}
+
 export interface CaptureState {
 	enabled: boolean;
 	active: boolean;
@@ -112,13 +116,13 @@ export type RuntimeMessage =
 	| { target: "offscreen"; type: "get-capture-health" }
 	| { target: "offscreen"; type: "start-capture"; streamId: string }
 	| { target: "offscreen"; type: "stop-capture" }
-	| { target: "offscreen"; type: "begin-export"; request: ClipExportRequest }
+	| { target: "offscreen"; type: "begin-export"; request: PreparedClipExportRequest }
 	| { target: "offscreen"; type: "sample-frame"; mediaTime: number }
 	| { target: "offscreen"; type: "finish-export" }
 	| { target: "offscreen"; type: "cancel-export" }
 	| { target: "offscreen"; type: "release-download-url"; url: string }
 	| ({ type: "capture-state" } & CaptureState)
-	| { type: "import-animation"; resource: StudioAnimationResource }
+	| { type: "import-animation"; studioUrl: string; resource: StudioAnimationResource }
 	| { type: "studio-import-result"; ok: boolean; message?: string };
 
 export interface StudioAnimationResource {

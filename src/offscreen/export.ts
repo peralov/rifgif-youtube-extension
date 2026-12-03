@@ -5,7 +5,7 @@ import {
 	MAX_CLIP_SECONDS,
 	outputSizeError,
 	outputTooLarge,
-	type ClipExportRequest,
+	type PreparedClipExportRequest,
 	type ExportFormat,
 	type RuntimeMessage,
 } from "../shared/protocol";
@@ -18,11 +18,11 @@ export interface ExportResponse extends CaptureResponse {
 	downloadUrl?: string;
 	filename?: string;
 	sizeBytes?: number;
-	request?: ClipExportRequest;
+	request?: PreparedClipExportRequest;
 }
 
 export class ExportSession {
-	private request: ClipExportRequest | undefined;
+	private request: PreparedClipExportRequest | undefined;
 	private worker: Worker | undefined;
 	private renderer: FrameRenderer | undefined;
 	private rejectFinish: ((error: Error) => void) | undefined;
@@ -31,7 +31,7 @@ export class ExportSession {
 	private lastError: string | undefined;
 	private readonly downloadUrls = new Set<string>();
 
-	async begin(request: ClipExportRequest, video: HTMLVideoElement): Promise<CaptureResponse> {
+	async begin(request: PreparedClipExportRequest, video: HTMLVideoElement): Promise<CaptureResponse> {
 		if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
 			return { ok: false, message: "Local capture is not ready. Try exporting again." };
 		}

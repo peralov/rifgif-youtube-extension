@@ -15,8 +15,8 @@ const capture = new CaptureSession(video, () => {
 		.catch(() => undefined);
 });
 
-chrome.runtime.onMessage.addListener((rawMessage: unknown, _sender, sendResponse) => {
-	if (!rawMessage || typeof rawMessage !== "object") {
+chrome.runtime.onMessage.addListener((rawMessage: unknown, sender, sendResponse) => {
+	if (sender.id !== chrome.runtime.id || sender.tab || !rawMessage || typeof rawMessage !== "object") {
 		return false;
 	}
 	const message = rawMessage as RuntimeMessage;
@@ -53,7 +53,10 @@ chrome.runtime.onMessage.addListener((rawMessage: unknown, _sender, sendResponse
 		return false;
 	}
 	if (message.type === "finish-export") {
-		void exportSession.finish().then(sendResponse);
+		void capture
+			.stop()
+			.then(() => exportSession.finish())
+			.then(sendResponse);
 		return true;
 	}
 	if (message.type === "cancel-export") {

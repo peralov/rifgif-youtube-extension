@@ -1,6 +1,7 @@
 import { computed, reactive, ref } from "vue";
 import { DEFAULT_SETTINGS, type ExtensionSettings } from "../shared/protocol";
 import { normalizeSettings } from "../shared/settings";
+import { validateStudioUrl } from "../shared/studio-url";
 
 export function useSettings() {
 	const settings = reactive<ExtensionSettings>({ ...DEFAULT_SETTINGS });
@@ -35,7 +36,7 @@ export function useSettings() {
 		const next = normalizeSettings(settings);
 		const studioUrl = validateStudioUrl(next.studioUrl);
 		if (!studioUrl && next.addToStudioByDefault) {
-			error.value = "Enter a Studio address beginning with http:// or https://.";
+			error.value = "Enter a Studio address beginning with http:// or https:// and without credentials.";
 			return;
 		}
 		next.studioUrl = studioUrl?.href ?? DEFAULT_SETTINGS.studioUrl;
@@ -75,17 +76,4 @@ export function useSettings() {
 	}
 
 	return { settings, ready, saving, error, studioAddressVisible, load, update };
-}
-
-function validateStudioUrl(value: string): URL | undefined {
-	try {
-		const url = new URL(value);
-		if (url.protocol !== "https:" && url.protocol !== "http:") {
-			return;
-		}
-		url.hash = "";
-		return url;
-	} catch {
-		return undefined;
-	}
 }

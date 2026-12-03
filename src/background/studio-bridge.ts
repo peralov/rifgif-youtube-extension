@@ -1,4 +1,5 @@
-import type { StudioAnimationResource } from "../shared/protocol";
+import type { RuntimeMessage, StudioAnimationResource } from "../shared/protocol";
+import { matchesStudioPage, validateStudioUrl } from "../shared/studio-url";
 
 const marker = "__RIFGIF_YOUTUBE_GIF_BRIDGE__";
 const extensionWindow = window as typeof window & { [marker]?: boolean };
@@ -6,21 +7,23 @@ if (extensionWindow[marker]) {
 	// The worker can inject this bridge more than once; keep a single listener.
 } else {
 	extensionWindow[marker] = true;
-	chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {
-		if (!isImportMessage(message)) {
+	chrome.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
+		if (sender.id !== chrome.runtime.id || sender.tab || !isImportMessage(message)) {
 			return false;
 		}
-		void forwardImport(message.resource).then(sendResponse);
+		const studioUrl = validateStudioUrl(message.studioUrl);
+		if (!studioUrl || !matchesStudioPage(window.location.href, studioUrl)) {
+			sendResponse({ ok: false, message: "The Studio tab moved away from the configured address." });
+			return false;
+		}
+		void forwardImport(message.resource, studioUrl.origin).then(sendResponse);
 		return true;
 	});
 }
 
-interface ImportMessage {
-	type: "import-animation";
-	resource: StudioAnimationResource;
-}
+type ImportMessage = Extract<RuntimeMessage, { type: "import-animation" }>;
 
-async function forwardImport(resource: StudioAnimationResource): Promise<{ ok: boolean; message?: string }> {
+async function forwardImport(resource: StudioAnimationResource, studioOrigin: string): Promise<{ ok: boolean; message?: string }> {
 	const requestId = crypto.randomUUID();
 	return await new Promise((resolve) => {
 		const timeout = setTimeout(() => {
@@ -30,7 +33,7 @@ async function forwardImport(resource: StudioAnimationResource): Promise<{ ok: b
 		const onResult = (event: MessageEvent<unknown>): void => {
 			if (
 				event.source !== window ||
-				event.origin !== window.location.origin ||
+				event.origin !== studioOrigin ||
 				!event.data ||
 				typeof event.data !== "object"
 			) {
@@ -65,7 +68,7 @@ async function forwardImport(resource: StudioAnimationResource): Promise<{ ok: b
 				requestId,
 				resources: [resource],
 			},
-			window.location.origin,
+			studioOrigin,
 		);
 	});
 }
@@ -78,6 +81,7 @@ function isImportMessage(value: unknown): value is ImportMessage {
 	const resource = message.resource;
 	return (
 		message.type === "import-animation" &&
+		typeof message.studioUrl === "string" &&
 		Boolean(
 			resource &&
 			typeof resource.dataBase64 === "string" &&

@@ -39,6 +39,7 @@ interface ExportSessionDependencies {
 
 export function createExportSession(dependencies: ExportSessionDependencies) {
 	let activeCancel: ((error?: Error) => void) | undefined;
+	let finalizing = false;
 	let pendingExport: { ui: ExportUi; range: ClipRange; expiresAt: number } | undefined;
 
 	return {
@@ -46,6 +47,9 @@ export function createExportSession(dependencies: ExportSessionDependencies) {
 			return activeCancel !== undefined || Boolean(pendingExport && Date.now() < pendingExport.expiresAt);
 		},
 		exportRange,
+		get isFinalizing() {
+			return finalizing;
+		},
 		resumePending(ui: ExportUi, settings: ExtensionSettings) {
 			const pending = pendingExport;
 			if (!pending || pending.ui !== ui || document.hidden) {
@@ -230,6 +234,7 @@ export function createExportSession(dependencies: ExportSessionDependencies) {
 			checkCaptureLayout();
 			document.removeEventListener("visibilitychange", onVisibilityChange);
 			progressView.setPhase(`Finalizing ${label}…`);
+			finalizing = true;
 			const result = await chrome.runtime.sendMessage({ type: "finish-export" });
 			if (cancellation) {
 				throw cancellation;
@@ -251,6 +256,7 @@ export function createExportSession(dependencies: ExportSessionDependencies) {
 			await chrome.runtime.sendMessage({ type: "cancel-export" }).catch(() => undefined);
 			ui.timeline.setMessage(errorMessage(cancellation ?? error, `${label} export failed.`), "error");
 		} finally {
+			finalizing = false;
 			if (activeCancel === cancel) {
 				activeCancel = undefined;
 			}
