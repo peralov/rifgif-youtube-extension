@@ -14,7 +14,13 @@ async function connectToYouTubeTab(): Promise<void> {
 	if (tab?.id === undefined || !isYouTubeTabUrl(tab.url)) {
 		return;
 	}
-	await chrome.runtime.sendMessage({ type: "activate-editor", tabId: tab.id } satisfies RuntimeMessage);
+	const activated = (await chrome.runtime.sendMessage({
+		type: "activate-editor",
+		tabId: tab.id,
+	} satisfies RuntimeMessage)) as { ok?: boolean } | undefined;
+	if (!activated?.ok) {
+		return;
+	}
 	const port = chrome.tabs.connect(tab.id, { name: SETTINGS_POPUP_PORT, frameId: 0 });
 	port.onDisconnect.addListener(() => {
 		// The YouTube tab may not have an available content script yet.

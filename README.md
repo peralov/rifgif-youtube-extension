@@ -18,18 +18,18 @@ npm run typecheck
 npm run build
 ```
 
-In desktop Chrome 116 or newer, open `chrome://extensions`, turn on **Developer mode**, select **Load unpacked**, and choose this folder's `dist/` directory. If you have another RifGif YouTube build installed, enable only one at a time. After rebuilding, reload the extension and refresh open YouTube tabs.
+In desktop Chrome 116 or newer, open `chrome://extensions`, turn on **Developer mode**, select **Load unpacked**, and choose this folder's `dist/` directory. If you have another RifGif YouTube build installed, enable only one at a time. After rebuilding, reload the extension and refresh open YouTube tabs, then click RifGif in the toolbar on each tab where you want to enable the controls.
 
 ## Use
 
 1. Open a regular `youtube.com/watch` video and click RifGif in the Chrome toolbar to open settings and activate editing controls for that tab.
 2. Scrub the video, use the frame arrows for precise positioning, then click **A** and **B** to set the clip range. Click a timestamp to seek to its endpoint, drag a marker to adjust it, or drag between markers to move the range. Use **Loop** to preview it. The RifGif logo in the player bar collapses or expands the controls.
-3. Choose a format, crop, size, frame rate, and destinations in the settings popup. Settings save automatically. Select **Download**, **Add to Studio**, or both. For **Add to Studio**, grant access to the configured Studio address and keep Studio open with a Project.
+3. Choose a format, crop, size, and destinations in the settings popup. Settings save automatically. Select **Download**, **Add to Studio**, or both. Studio delivery is limited to an HTTPS address on `rifgif.com`; grant access and keep RifGif Studio open with a Project.
 4. Click **Export** and keep the video visible during capture. Press Escape to cancel an active capture. The extension temporarily isolates the video from player controls and captions, then restores the player and its previous position and playback state.
 
 ## Privacy
 
-The extension processes video frames locally and saves preferences in Chrome's local extension storage. Downloads stay on your device. There is no telemetry. If you enable **Add to Studio** and grant access to your configured address, the extension passes the animation, filename, and YouTube video URL (video ID only) to that Studio page. Scripts on the destination page can read the import message, so use a Studio instance you trust.
+The extension processes video frames locally and saves preferences in Chrome's local extension storage. Downloads stay on your device. There is no telemetry. If you enable **Add to Studio** and grant access to an address on `rifgif.com`, the extension passes the animation, filename, and YouTube video URL (video ID only) to that Studio page. Scripts on the destination page can read the import message.
 
 ## Supported settings
 
@@ -49,7 +49,7 @@ The package is organized by Chrome execution context. The player toolbar, range 
 | Area              | Responsibility                                                                                                    |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `src/content/`    | Mount controls on the active YouTube player, select and preview a clip, manage capture, and restore player state. |
-| `src/options/`    | Edit saved export and destination settings and request access to the selected Studio origin.                      |
+| `src/options/`    | Edit saved export and destination settings and request optional access to the RifGif Studio origin.                |
 | `src/background/` | Coordinate tab capture and the offscreen document, trigger downloads, and forward files to Studio.                |
 | `src/offscreen/`  | Receive the tab's video stream, crop and sample frames, and encode the clip in a worker.                          |
 | `src/shared/`     | Settings, clip bounds, geometry, and message contracts.                                                           |

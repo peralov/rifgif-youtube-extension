@@ -9,7 +9,7 @@ interface StudioDelivery extends Omit<StudioAnimationResource, "sourceUrl" | "fi
 export async function addAnimationToStudio({ studioAddress, videoUrl, ...animation }: StudioDelivery): Promise<void> {
 	const studioUrl = studioAddress && validateStudioUrl(studioAddress);
 	if (!studioUrl) {
-		throw new Error("Set a valid Studio address in the extension settings.");
+		throw new Error("Set an HTTPS RifGif Studio address on rifgif.com in the extension settings.");
 	}
 	const sourceUrl = getVideoSourceUrl(videoUrl);
 	const originPattern = `${studioUrl.origin}/*`;

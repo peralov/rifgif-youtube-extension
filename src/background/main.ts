@@ -123,10 +123,16 @@ chrome.runtime.onMessage.addListener((rawMessage: unknown, sender, sendResponse)
 			if (!tab.active || !isYouTubeTabUrl(tab.pendingUrl ?? tab.url)) {
 				return { ok: false };
 			}
-			if ((await getCaptureState(tabId)).enabled) {
-				return { ok: true };
-			}
+			const wasEnabled = (await getCaptureState(tabId)).enabled;
 			await chrome.storage.session.set({ [editorKey(tabId)]: true });
+			try {
+				await chrome.scripting.executeScript({ target: { tabId }, files: ["content.js"] });
+			} catch (error) {
+				if (!wasEnabled) {
+					await chrome.storage.session.remove(editorKey(tabId));
+				}
+				throw error;
+			}
 			await updateAction(tabId);
 			await notifyTab(tabId);
 			return { ok: true };

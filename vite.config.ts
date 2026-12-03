@@ -54,8 +54,7 @@ export default defineConfig({
 							description: "Create GIFs and animated WebP clips from YouTube. Download locally or send to RifGif Studio.",
 							minimum_chrome_version: "116",
 							permissions: ["activeTab", "downloads", "offscreen", "scripting", "storage", "tabCapture"],
-							host_permissions: ["https://www.youtube.com/*"],
-							optional_host_permissions: ["http://*/*", "https://*/*"],
+							optional_host_permissions: ["https://rifgif.com/*"],
 							background: { service_worker: "background.js", type: "module" },
 							icons,
 							action: {
@@ -64,9 +63,6 @@ export default defineConfig({
 								default_icon: { 16: icons[16], 32: icons[32] },
 							},
 							options_page: "options.html",
-							content_scripts: [
-								{ matches: ["https://www.youtube.com/*"], js: ["content.js"], run_at: "document_idle" },
-							],
 						},
 						null,
 						2,

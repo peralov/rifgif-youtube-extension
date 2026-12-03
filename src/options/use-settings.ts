@@ -15,7 +15,16 @@ export function useSettings() {
 	async function load(): Promise<void> {
 		try {
 			const result = await chrome.storage.local.get("settings");
-			Object.assign(settings, normalizeSettings(result.settings));
+			const saved = normalizeSettings(result.settings);
+			if (!validateStudioUrl(saved.studioUrl)) {
+				saved.studioUrl = DEFAULT_SETTINGS.studioUrl;
+				if (saved.addToStudioByDefault) {
+					saved.addToStudioByDefault = false;
+					error.value = "Studio delivery is now limited to rifgif.com. Enable it again to grant RifGif access.";
+				}
+				void chrome.storage.local.set({ settings: saved }).catch(() => undefined);
+			}
+			Object.assign(settings, saved);
 		} catch {
 			error.value = "Settings could not load. Reopen this popup to try again.";
 		} finally {
@@ -35,11 +44,11 @@ export function useSettings() {
 		const currentRevision = ++revision;
 		const next = normalizeSettings(settings);
 		const studioUrl = validateStudioUrl(next.studioUrl);
-		if (!studioUrl && next.addToStudioByDefault) {
-			error.value = "Enter a Studio address beginning with http:// or https:// and without credentials.";
+		if (!studioUrl) {
+			error.value = "Use an HTTPS Studio address on rifgif.com.";
 			return;
 		}
-		next.studioUrl = studioUrl?.href ?? DEFAULT_SETTINGS.studioUrl;
+		next.studioUrl = studioUrl.href;
 		const permission =
 			requestStudioAccess && next.addToStudioByDefault
 				? chrome.permissions.request({ origins: [`${new URL(next.studioUrl).origin}/*`] }).catch(() => false)

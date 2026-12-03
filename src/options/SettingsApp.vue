@@ -114,7 +114,7 @@ onMounted(load);
 				v-if="studioAddressVisible"
 				class="settings__field"
 			>
-				<span>Studio address</span>
+				<span>Studio address on rifgif.com</span>
 				<input
 					class="rf-field"
 					type="url"

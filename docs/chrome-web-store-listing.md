@@ -22,7 +22,7 @@ With RifGif YouTube, you can:
 - Crop the image and choose an output size and frame rate.
 - Create clips up to 30 seconds long in GIF or animated WebP format.
 - Download the finished file to your device.
-- Optionally send the animation to a RifGif Studio address you configure and approve.
+- Optionally send the animation to RifGif Studio on `rifgif.com` after granting access.
 
 Video frames are processed and the file is encoded locally in your browser. Your preferences are saved in Chrome. The extension does not use analytics or telemetry. When you choose Studio delivery, it sends the animation, filename, and YouTube video ID to the Studio page you configured.
 
@@ -74,7 +74,7 @@ Capture a clip selected by the user from a YouTube video and export it as a GIF 
 | --- | --- |
 | `activeTab` | Allows RifGif to capture the active YouTube tab after the user clicks the extension and starts an export. Access is tied to the user's action on the current tab. |
 | `downloads` | Saves the GIF or animated WebP file to the user's device when they choose Download. |
-| Host permissions | YouTube access is used to add clip controls to YouTube watch pages and capture the clip selected by the user. Optional access is requested only for the configured Studio website when the user enables Studio delivery, so RifGif can send the exported animation to that page. |
+| Host permissions | YouTube controls are injected only after the user opens RifGif from the toolbar; temporary access is used to capture the selected clip. The only optional host access is `https://rifgif.com/*`, requested when the user enables Studio delivery so RifGif can send the export to its Studio page. |
 | `offscreen` | Opens an extension offscreen document to receive the captured video stream, process frames, and encode the GIF or animated WebP while the YouTube tab remains available. |
 | `scripting` | Injects the seek helper into the active YouTube page for clip navigation and injects the Studio import bridge into the configured Studio tab when the user chooses Add to Studio. |
 | `storage` | Stores the user's export preferences locally in Chrome and keeps temporary capture and download state needed to complete or clean up an export. |
@@ -92,9 +92,9 @@ Enter the publisher's chosen contact address on the dashboard Settings page and 
 
 ## Privacy tab disclosures to review
 
-The extension handles the selected YouTube video frames and source video ID only to provide the user-requested export. Frames are processed locally, and export preferences are saved in Chrome. The extension does not use analytics or telemetry. When the user chooses **Add to Studio**, it sends the animation, filename, and YouTube video ID to the configured Studio page, whose operator may process or store the import under that destination's own privacy practices.
+The extension handles the selected YouTube video frames and source video ID only to provide the user-requested export. Frames are processed locally, and export preferences are saved in Chrome. The extension does not use analytics or telemetry. When the user chooses **Add to Studio**, it sends the animation, filename, and YouTube video ID to the configured Studio page on rifgif.com, which may process or store the import under RifGif Studio's privacy practices.
 
-Declare the data-use answers in the dashboard to match this behavior and the privacy policy. The extension requests YouTube access to add its clip controls and capture a user-selected clip. It requests optional access to the configured Studio origin only when the user enables delivery there. Browser permissions are listed in the generated `dist/manifest.json`.
+Declare the data-use answers in the dashboard to match this behavior and the privacy policy. RifGif injects controls into YouTube only after the user opens the extension from the toolbar. Optional Studio access is restricted to `https://rifgif.com/*`. Browser permissions are listed in the generated `dist/manifest.json`.
 
 ## Submission checklist
 
