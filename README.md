@@ -53,3 +53,9 @@ The build emits the YouTube content script and Studio bridge as separate, standa
 ## License
 
 RifGif YouTube is licensed under [GPL-3.0-only](LICENSE). The build includes the project license and the MIT notice for the bundled Vue runtime.
+
+## Project guides
+
+- [Technical documentation](DOCUMENTATION.md) for the capture pipeline, build output, and Studio integration.
+- [Contributing](CONTRIBUTING.md) for setup, browser checks, and pull requests.
+- [Versioning and releases](VERSIONING.md) for release scope, package versions, and publication.
