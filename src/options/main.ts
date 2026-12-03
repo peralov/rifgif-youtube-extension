@@ -1,14 +1,12 @@
 import { createApp } from "vue";
 import SettingsApp from "./SettingsApp.vue";
 import "./options.css";
-import { installStudioFont } from "../shared/studio-font";
 import { isYouTubeTabUrl, SETTINGS_POPUP_PORT, type RuntimeMessage } from "../shared/protocol";
 
 if (new URLSearchParams(location.search).get("popup") === "1") {
 	document.body.classList.add("settings-popup");
 	void connectToYouTubeTab().catch(() => undefined);
 }
-installStudioFont();
 createApp(SettingsApp).mount("#app");
 
 async function connectToYouTubeTab(): Promise<void> {

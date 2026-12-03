@@ -23,7 +23,7 @@
 	--color-focus: #7db5f1;
 	--color-error: #df6a68;
 	--font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-	--font-mono: "RifGif Roboto Mono", "Roboto Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+	--font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
 	--text-meta: 12px;
 	--text-ui: 13px;
 	--text-heading: 16px;
