@@ -2,6 +2,12 @@
 
 A standalone Chrome extension for exporting short YouTube clips as GIF or animated WebP. Capture, encoding, and delivery run locally in the browser. This package builds independently of RifGif Studio.
 
+## Screenshots
+
+### YouTube player controls
+
+![RifGif controls in the YouTube player with A and B clip markers, a loop button, and an export button](docs/screenshots/youtube-player.png)
+
 ## Build and install
 
 From this folder, install its declared dependencies and build the unpacked extension:
